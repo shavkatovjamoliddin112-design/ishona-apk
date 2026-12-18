@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ishxona Davomat</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #263449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 12px 86px;
+    }
+    #pinScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 90;
+    }
+    .pin-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      width: 100%;
+      max-width: 330px;
+      text-align: center;
+    }
+    .pin-box h2 { font-size: 1.25rem; margin-bottom: 6px; }
+    .pin-box p { color: var(--muted); font-size: 0.86rem; margin-bottom: 16px; }
+    .pin-box input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #fff;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 0.25em;
+      margin-bottom: 12px;
+    }
+    .pin-err { color: #f87171; font-size: 0.84rem; margin-top: 8px; min-height: 18px; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .title h1 { font-size: 1.18rem; font-weight: 700; }
+    .title p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .clock {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .toolbar input[type="date"] {
+      flex: 1;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.35; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); }
+    .kpi-val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+    .emp-list { display: grid; gap: 10px; }
+    .emp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .emp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .emp-name { font-size: 1rem; font-weight: 700; }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-working { background: var(--green-bg); color: #34d399; }
+    .b-finished { background: var(--blue-bg); color: #60a5fa; }
+    .b-absent { background: var(--red-bg); color: #f87171; }
+
+    .emp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 11px;
+      font-size: 0.84rem;
+    }
+    .emp-grid span { display: block; color: var(--muted); font-size: 0.71rem; }
+    .emp-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px; }
+
+    .sal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .sal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .sal-big { font-size: 1.25rem; font-weight: 700; color: #34d399; font-variant-numeric: tabular-nums; }
+
+    .setting-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.92rem;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.97);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .bottom-nav button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .bottom-nav button .ico { font-size: 1.15rem; }
+    .bottom-nav button.active { color: #34d399; background: var(--green-bg); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .modal h3 { margin-bottom: 12px; font-size: 1.05rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 12px; }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #020617;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      max-width: 92vw;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 95;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="pinScreen">
+    <div class="pin-box">
+      <div style="font-size:2.4rem;margin-bottom:8px;">🔒</div>
+      <h2>Admin Kirish</h2>
+      <p>Davomatni faqat adminlar ko'ra oladi.</p>
+      <input type="password" inputmode="numeric" id="pinInput" placeholder="PIN kod" />
+      <button class="btn btn-green" style="width:100%;padding:12px;" onclick="checkPin()">Kirish</button>
+      <div class="pin-err" id="pinErr"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="title">
+      <h1>🏢 Ishxona Davomat</h1>
+      <p id="subInfo">7 xodim • 20 000 so'm/soat • 19:00 gacha</p>
+    </div>
+    <div class="clock" id="liveClock">--:--:--</div>
+  </header>
+
+  <div class="toolbar">
+    <input type="date" id="datePicker" />
+    <button class="btn btn-blue" onclick="exportCsv()">📊 CSV</button>
+  </div>
+
+  <!-- VIEW 1: DAVOMAT -->
+  <div id="view-attendance" class="view active">
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Bugun kelganlar</div>
+        <div class="kpi-val" id="kpiCame">0 / 7</div>
+        <div class="kpi-sub" id="kpiWorking">Ishda: 0 | Tugatgan: 0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Kelmaganlar</div>
+        <div class="kpi-val" id="kpiAbsent" style="color:#f87171;">7</div>
+        <div class="kpi-sub">Faqat admin ko'radi</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Bugungi maosh</div>
+        <div class="kpi-val" id="kpiTodaySal">0 so'm</div>
+        <div class="kpi-sub" id="kpiProjSal">19:00 gacha: 0 so'm</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Oylik jami</div>
+        <div class="kpi-val" id="kpiMonthSal">0 so'm</div>
+        <div class="kpi-sub" id="kpiMonthLabel">—</div>
+      </div>
+    </div>
+    <div class="emp-list" id="empList"></div>
+  </div>
+
+  <!-- VIEW 2: MAOSHLAR -->
+  <div id="view-salaries" class="view">
+    <div id="salaryList"></div>
+  </div>
+
+  <!-- VIEW 3: SOZLAMALAR -->
+  <div id="view-settings" class="view">
+    <div class="setting-card">
+      <strong style="display:block;margin-bottom:10px;">⚙️ Ish sozlamalari</strong>
+      <div class="field">
+        <label>Soatlik stavka (so'm)</label>
+        <input type="number" id="setRate" min="1000" step="1000" />
+      </div>
+      <div class="field">
+        <label>Ish tugash soati (masalan: 19:00)</label>
+        <input type="time" id="setEnd" />
+      </div>
+      <div class="field">
+        <label>Admin PIN kodi (bo'sh qoldirilsa PIN so'ramaydi)</label>
+        <input type="text" inputmode="numeric" id="setPin" placeholder="1333" />
+      </div>
+      <button class="btn btn-green" style="width:100%;" onclick="saveSettings()">Saqlash</button>
+    </div>
+
+    <div class="setting-card">
+      <strong style="display:block;margin-bottom:8px;">📦 Hisobot va zaxira</strong>
+      <button class="btn btn-blue" style="width:100%;margin-bottom:8px;" onclick="exportCsv()">📊 Oylik CSV ulashish / saqlash</button>
+      <button class="btn btn-red" style="width:100%;" onclick="clearCurrentMonth()">🗑 Joriy oyni tozalash</button>
+    </div>
+
+    <div class="setting-card" style="font-size:0.82rem;color:#94a3b8;line-height:1.5;">
+      <strong style="color:#f1f5f9;">ℹ️ Ma'lumot:</strong><br/>
+      Bu ilova telefonda <strong>internetsiz (offline)</strong> ishlaydi. Barcha davomat va maosh ma'lumotlari telefon xotirasida xavfsiz saqlanadi.<br/>
+      Standart PIN kod: <strong>1333</strong>.
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="active" data-tab="attendance" onclick="switchTab('attendance')">
+      <span class="ico">📋</span><span>Davomat</span>
+    </button>
+    <button data-tab="salaries" onclick="switchTab('salaries')">
+      <span class="ico">💰</span><span>Maoshlar</span>
+    </button>
+    <button data-tab="settings" onclick="switchTab('settings')">
+      <span class="ico">⚙️</span><span>Sozlamalar</span>
+    </button>
+  </nav>
+
+  <div class="modal-bg" id="editModal">
+    <div class="modal">
+      <h3 id="editTitle">Vaqtni tahrirlash</h3>
+      <div class="field">
+        <label>Kirgan vaqti (HH:MM)</label>
+        <input type="time" id="editIn" />
+      </div>
+      <div class="field">
+        <label>Ketgan vaqti (bo'sh qoldirilsa ishda)</label>
+        <input type="time" id="editOut" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-red" onclick="deleteDayRecord()">O'chirish</button>
+        <button class="btn btn-ghost" onclick="closeModal()">Bekor</button>
+        <button class="btn btn-green" onclick="saveEdit()">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const EMPLOYEES = ["Asaddilla", "Baxtishod", "Baxtiyor", "Bobur", "Iqbol", "Asilbek", "Asadbek"];
+    const STORE_KEY = "ishxona_offline_v1";
+    let state = loadState();
+    let editEmp = null;
+
+    function defaultState() {
+      return {
+        settings: { hourlyRate: 20000, workEnd: "19:00", pin: "1333" },
+        sessions: [] // {id, emp, date, checkIn, checkOut|null, autoClosed}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          settings: Object.assign(defaultState().settings, parsed.settings || {}),
+          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function nowHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function hhmmToMin(s) {
+      if (!s) return 0;
+      const [h, m] = s.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function fmtSum(n) {
+      return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+    }
+
+    function fmtDur(mins) {
+      const t = Math.max(0, Math.round(mins || 0));
+      const h = Math.floor(t / 60);
+      const m = t % 60;
+      if (h > 0 && m > 0) return `${h} soat ${m} daq`;
+      if (h > 0) return `${h} soat`;
+      return `${m} daq`;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function autoCloseExpired() {
+      const today = todayStr();
+      const nowM = hhmmToMin(nowHHMM());
+      const endM = hhmmToMin(state.settings.workEnd);
+      let changed = false;
+      for (const s of state.sessions) {
+        if (!s.checkOut) {
+          if (s.date < today || (s.date === today && nowM >= endM)) {
+            s.checkOut = hhmmToMin(s.checkIn) <= endM ? state.settings.workEnd : s.checkIn;
+            s.autoClosed = true;
+            changed = true;
+          }
+        }
+      }
+      if (changed) saveState();
+    }
+
+    function calcSessionMins(s, refDate, nowMin, endMin) {
+      const start = hhmmToMin(s.checkIn);
+      let end;
+      if (s.checkOut) {
+        end = Math.min(hhmmToMin(s.checkOut), endMin);
+      } else {
+        end = s.date === refDate ? Math.min(nowMin, endMin) : endMin;
+      }
+      return Math.max(0, end - start);
+    }
+
+    function calcSalary(mins) {
+      return Math.round((Math.max(0, mins) / 60) * state.settings.hourlyRate);
+    }
+
+    function checkPin() {
+      const inp = document.getElementById("pinInput").value.trim();
+      if (inp === String(state.settings.pin)) {
+        document.getElementById("pinScreen").style.display = "none";
+        document.getElementById("pinErr").textContent = "";
+      } else {
+        document.getElementById("pinErr").textContent = "PIN kod noto'g'ri!";
+      }
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkPin();
+    });
+
+    function initAuth() {
+      if (!state.settings.pin) {
+        document.getElementById("pinScreen").style.display = "none";
+      }
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${name}`).classList.add("active");
+      document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      if (name === "settings") {
+        document.getElementById("setRate").value = state.settings.hourlyRate;
+        document.getElementById("setEnd").value = state.settings.workEnd;
+        document.getElementById("setPin").value = state.settings.pin;
+      }
+      render();
+    }
+
+    function startWork(emp) {
+      const date = document.getElementById("datePicker").value || todayStr();
+      const open = state.sessions.find(s => s.emp === emp && s.date === date && !s.checkOut);
+      if (open) {
+        toast(`${emp} allaqachon ishda (${open.checkIn})`);
+        return;
+      }
+      const inTime = nowHHMM();
+      state.sessions.push({
+        id: Date.now() + Math.random(),
+        emp,
+        date,
+        checkIn: inTime,
+        checkOut: null,
+        autoClosed: false
+      });
+      saveState();
+      const rem = Math.max(0, hhmmToMin(state.settings.workEnd) - hhmmToMin(inTime));
+      toast(`✅ ${emp} boshladi (${inTime}). ${state.settings.workEnd} gacha: ${fmtDur(rem)}`);
+      render();
+    }
+
+    function finishWork(emp) {
+      const date = document.getElementById("datePicker").value || todayStr();
+      const open = [...state.sessions].reverse().find(s => s.emp === emp && s.date === date && !s.checkOut);
+      if (!open) {
+        toast(`${emp} uchun ochiq smena yo'q`);
+        return;
+      }
+      open.checkOut = nowHHMM();
+      const endM = hhmmToMin(state.settings.workEnd);
+      const mins = calcSessionMins(open, todayStr(), hhmmToMin(nowHHMM()), endM);
+      saveState();
+      toast(`🏁 ${emp} tugatdi (${open.checkOut}). Maosh: ${fmtSum(calcSalary(mins))}`);
+      render();
+    }
+
+    function openEdit(emp, inTime, outTime) {
+      editEmp = emp;
+      document.getElementById("editTitle").textContent = `${emp} — vaqtni tahrirlash`;
+      document.getElementById("editIn").value = inTime || "09:00";
+      document.getElementById("editOut").value = outTime || "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeModal() {
+      editEmp = null;
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    function saveEdit() {
+      if (!editEmp) return;
+      const date = document.getElementById("datePicker").value || todayStr();
+      const ci = document.getElementById("editIn").value;
+      const co = document.getElementById("editOut").value;
+      if (!ci) { toast("Kirish vaqtini kiriting"); return; }
+      if (co && hhmmToMin(co) < hhmmToMin(ci)) { toast("Ketish vaqti kirishdan oldin bo'lolmaydi"); return; }
+      state.sessions = state.sessions.filter(s => !(s.emp === editEmp && s.date === date));
+      state.sessions.push({
+        id: Date.now() + Math.random(),
+        emp: editEmp,
+        date,
+        checkIn: ci,
+        checkOut: co || null,
+        autoClosed: false
+      });
+      saveState();
+      toast(`${editEmp} davomati yangilandi`);
+      closeModal();
+      render();
+    }
+
+    function deleteDayRecord() {
+      if (!editEmp) return;
+      const date = document.getElementById("datePicker").value || todayStr();
+      state.sessions = state.sessions.filter(s => !(s.emp === editEmp && s.date === date));
+      saveState();
+      toast(`${editEmp} yozuvi o'chirildi`);
+      closeModal();
+      render();
+    }
+
+    function saveSettings() {
+      const rate = parseInt(document.getElementById("setRate").value, 10);
+      const end = document.getElementById("setEnd").value || "19:00";
+      const pin = document.getElementById("setPin").value.trim();
+      if (!rate || rate < 1000) { toast("Stavka noto'g'ri"); return; }
+      state.settings.hourlyRate = rate;
+      state.settings.workEnd = end;
+      state.settings.pin = pin;
+      saveState();
+      toast("Sozlamalar saqlandi!");
+      render();
+    }
+
+    function clearCurrentMonth() {
+      const date = document.getElementById("datePicker").value || todayStr();
+      const ym = date.slice(0, 7);
+      if (!confirm(`${ym} oyidagi barcha davomat yozuvlari o'chirilsinmi?`)) return;
+      state.sessions = state.sessions.filter(s => !s.date.startsWith(ym));
+      saveState();
+      toast(`${ym} tozalandi`);
+      render();
+    }
+
+    function buildMonthlyCsv(ym) {
+      const today = todayStr();
+      const nowM = hhmmToMin(nowHHMM());
+      const endM = hhmmToMin(state.settings.workEnd);
+      const rows = [
+        [`Ishxona Oylik Hisoboti (${ym})`],
+        ["Xodim", "Ishlagan kun", "Jami soat", "Stavka (so'm/soat)", "Jami maosh (so'm)"]
+      ];
+      let gMins = 0, gSal = 0;
+      for (const emp of EMPLOYEES) {
+        const list = state.sessions.filter(s => s.emp === emp && s.date.startsWith(ym));
+        const days = new Set(list.map(s => s.date)).size;
+        let mins = 0;
+        for (const s of list) mins += calcSessionMins(s, today, nowM, endM);
+        const sal = calcSalary(mins);
+        gMins += mins; gSal += sal;
+        rows.push([emp, days, (mins / 60).toFixed(2), state.settings.hourlyRate, sal]);
+      }
+      rows.push(["JAMI", "", (gMins / 60).toFixed(2), "", gSal]);
+      rows.push([]);
+      rows.push(["Sana", "Xodim", "Kirgan", "Ketgan", "Ishlagan (daq)", "Maosh (so'm)"]);
+      const sorted = state.sessions.filter(s => s.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+      for (const s of sorted) {
+        const mins = calcSessionMins(s, today, nowM, endM);
+        rows.push([s.date, s.emp, s.checkIn, s.checkOut || "", Math.round(mins), calcSalary(mins)]);
+      }
+      return rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    }
+
+    function exportCsv() {
+      const date = document.getElementById("datePicker").value || todayStr();
+      const ym = date.slice(0, 7);
+      const filename = `ishxona_${ym}.csv`;
+      const csv = buildMonthlyCsv(ym);
+      if (window.AndroidBridge && window.AndroidBridge.shareCsv) {
+        window.AndroidBridge.shareCsv(filename, csv);
+      } else {
+        const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        toast("CSV yuklab olindi");
+      }
+    }
+
+    function render() {
+      autoCloseExpired();
+      const selDate = document.getElementById("datePicker").value || todayStr();
+      const ym = selDate.slice(0, 7);
+      const today = todayStr();
+      const nowM = hhmmToMin(nowHHMM());
+      const endM = hhmmToMin(state.settings.workEnd);
+
+      document.getElementById("subInfo").textContent =
+        `7 xodim • ${fmtSum(state.settings.hourlyRate)}/soat • ${state.settings.workEnd} gacha`;
+
+      let came = 0, working = 0, finished = 0, todaySal = 0, projSal = 0, monthTotalSal = 0, monthTotalMins = 0;
+      const empList = document.getElementById("empList");
+      const salList = document.getElementById("salaryList");
+      empList.innerHTML = "";
+      salList.innerHTML = "";
+
+      EMPLOYEES.forEach((emp, i) => {
+        const dSessions = state.sessions.filter(s => s.emp === emp && s.date === selDate);
+        const mSessions = state.sessions.filter(s => s.emp === emp && s.date.startsWith(ym));
+        const mDays = new Set(mSessions.map(s => s.date)).size;
+        let mMins = 0;
+        for (const s of mSessions) mMins += calcSessionMins(s, today, nowM, endM);
+        const mSal = calcSalary(mMins);
+        monthTotalMins += mMins;
+        monthTotalSal += mSal;
+
+        let status = "absent";
+        let firstIn = null, lastOut = null, dMins = 0, remMins = 0, dProjMins = 0;
+        if (dSessions.length) {
+          came++;
+          firstIn = dSessions[0].checkIn;
+          lastOut = dSessions[dSessions.length - 1].checkOut;
+          for (const s of dSessions) {
+            const m = calcSessionMins(s, today, nowM, endM);
+            dMins += m;
+            if (!s.checkOut) {
+              status = "working";
+              dProjMins += Math.max(0, endM - hhmmToMin(s.checkIn));
+              remMins = selDate === today ? Math.max(0, endM - nowM) : 0;
+            } else {
+              dProjMins += m;
+            }
+          }
+          if (status === "working") working++;
+          else { status = "finished"; finished++; }
+        }
+        const dSal = calcSalary(dMins);
+        const dProj = calcSalary(dProjMins);
+        todaySal += dSal;
+        projSal += dProj;
+
+        let badge = `<span class="badge b-absent">❌ Kelmagan</span>`;
+        if (status === "working") badge = `<span class="badge b-working">🟢 Ishda</span>`;
+        else if (status === "finished") badge = `<span class="badge b-finished">🏁 Tugatgan</span>`;
+
+        const card = document.createElement("div");
+        card.className = "emp-card";
+        card.innerHTML = `
+          <div class="emp-top">
+            <div class="emp-name">${i + 1}. ${emp}</div>
+            ${badge}
+          </div>
+          <div class="emp-grid">
+            <div><span>Kirgan / Ketgan</span>${firstIn || "—"} / ${lastOut || (status === "working" ? "ishda" : "—")}</div>
+            <div><span>${state.settings.workEnd} gacha</span>${status === "working" ? fmtDur(remMins) : (dSessions.length ? fmtDur(dMins) : "—")}</div>
+            <div><span>Bugungi maosh</span><strong>${fmtSum(dSal)}</strong></div>
+            <div><span>Oylik (${mDays} kun)</span><strong>${fmtSum(mSal)}</strong></div>
+          </div>
+          <div class="emp-actions">
+            <button class="btn btn-green" ${status === "working" ? "disabled" : ""} onclick="startWork('${emp}')">✅ Start</button>
+            <button class="btn btn-red" ${status !== "working" ? "disabled" : ""} onclick="finishWork('${emp}')">🏁 Tugatdi</button>
+            <button class="btn btn-ghost" onclick="openEdit('${emp}', '${firstIn || "09:00"}', '${lastOut || ""}')">✏️</button>
+          </div>
+        `;
+        empList.appendChild(card);
+
+        const sc = document.createElement("div");
+        sc.className = "sal-card";
+        sc.innerHTML = `
+          <div class="sal-head"><strong>${i + 1}. ${emp}</strong>${badge}</div>
+          <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:4px;">${ym} oyi • ${mDays} kun • ${fmtDur(mMins)}</div>
+          <div class="sal-big">${fmtSum(mSal)}</div>
+          <div style="font-size:0.78rem;color:#94a3b8;margin-top:6px;">Bugun: ${fmtDur(dMins)} — <strong style="color:#f1f5f9;">${fmtSum(dSal)}</strong></div>
+        `;
+        salList.appendChild(sc);
+      });
+
+      const tot = document.createElement("div");
+      tot.className = "sal-card";
+      tot.style.borderColor = "rgba(16,185,129,0.5)";
+      tot.innerHTML = `
+        <div class="sal-head"><strong>🏦 JAMI (7 xodim)</strong></div>
+        <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:4px;">${ym} • ${fmtDur(monthTotalMins)}</div>
+        <div class="sal-big">${fmtSum(monthTotalSal)}</div>
+      `;
+      salList.appendChild(tot);
+
+      document.getElementById("kpiCame").textContent = `${came} / 7`;
+      document.getElementById("kpiWorking").textContent = `Ishda: ${working} | Tugatgan: ${finished}`;
+      document.getElementById("kpiAbsent").textContent = `${7 - came}`;
+      document.getElementById("kpiTodaySal").textContent = fmtSum(todaySal);
+      document.getElementById("kpiProjSal").textContent = `${state.settings.workEnd} gacha: ${fmtSum(projSal)}`;
+      document.getElementById("kpiMonthSal").textContent = fmtSum(monthTotalSal);
+      document.getElementById("kpiMonthLabel").textContent = `${ym} (${(monthTotalMins / 60).toFixed(1)} soat)`;
+    }
+
+    function tickClock() {
+      const d = new Date();
+      document.getElementById("liveClock").textContent =
+        `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+    }
+
+    document.getElementById("datePicker").value = todayStr();
+    document.getElementById("datePicker").addEventListener("change", render);
+    initAuth();
+    tickClock();
+    render();
+    setInterval(tickClock, 1000);
+    setInterval(render, 20000);
+  </script>
+</body>
+</html>
